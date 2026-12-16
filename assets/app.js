@@ -79,12 +79,30 @@ function decodeIds(str){
 function tokenize(q){
   return AR_NORM(q).split(/[^\u0621-\u064A\u0660-\u0669a-zA-Z0-9]+/).filter(w=>w.length>=3);
 }
+function escH(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function normMap(txt){
+  let out='', map=[];
+  for(let i=0;i<txt.length;i++){
+    const ch=txt[i];
+    if(/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/.test(ch)) continue;
+    let c=ch;
+    if('\u0623\u0625\u0622\u0671'.indexOf(c)>=0) c='\u0627';
+    else if(c==='\u0649') c='\u064A';
+    else if(c==='\u0624') c='\u0648';
+    else if(c==='\u0626') c='\u064A';
+    else if(c==='\u0629') c='\u0647';
+    out+=c; map.push(i);
+  }
+  return {norm:out, map:map};
+}
 function highlight(txt,q){
-  if(!q) return txt;
-  const t=AR_NORM(txt), nq=AR_NORM(q);
-  const i=t.indexOf(nq);
-  if(i<0) return txt;
-  return txt.slice(0,i)+'<mark>'+txt.slice(i,i+nq.length)+'</mark>'+txt.slice(i+nq.length);
+  if(!q||!txt) return escH(txt);
+  const nm=normMap(txt), nq=normMap(q).norm;
+  if(!nq) return escH(txt);
+  const i=nm.norm.indexOf(nq);
+  if(i<0) return escH(txt);
+  const start=nm.map[i], end=nm.map[i+nq.length-1]+1;
+  return escH(txt.slice(0,start))+'<mark>'+escH(txt.slice(start,end))+'</mark>'+escH(txt.slice(end));
 }
 async function searchAll(q, scope, limit){
   const toks=tokenize(q);
