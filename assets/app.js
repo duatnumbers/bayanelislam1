@@ -433,8 +433,9 @@ function initPrint(){
     var src=document.querySelector('.srclink a');
     var d=new Date();
     var date=d.toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
-    f.innerHTML='<span>بيان الإسلام للرد على الافتراءات والشبهات</span><span>'+(src?('المصدر: '+src.getAttribute('href')):'')+'</span><span>طُبع في '+date+'</span>';
-    document.body.appendChild(f);
+    f.innerHTML='<div>'+(src?('المصدر: '+src.getAttribute('href')):'')+'</div><div style="margin-top:1mm">بيان الإسلام للرد على الافتراءات والشبهات — طُبع في '+date+'</div>';
+    var art2=document.querySelector('article.article');
+    if(art2) art2.appendChild(f); else document.body.appendChild(f);
   };
   mk();
   window.addEventListener('beforeprint',mk);
