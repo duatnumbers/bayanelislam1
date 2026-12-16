@@ -426,6 +426,54 @@ function initBackupUI(){
   $('#btnRestore')?.addEventListener('click',()=>$('#fileRestore')?.click());
   $('#fileRestore')?.addEventListener('change',e=>{ if(e.target.files && e.target.files[0]) importBackup(e.target.files[0]); });
 }
+/* offline warm-up + install banner */
+function warmState(){ return LS.get('warm',{i:0,done:false}); }
+function initWarm(){
+  if(!('serviceWorker' in navigator)) return;
+  var st=warmState(); if(st.done) return;
+  if(!navigator.onLine) return;
+  var started=false;
+  var step=function(){
+    if(!navigator.onLine) { setTimeout(step, 20000); return; }
+    loadTitles().then(function(T){
+      var s2=warmState(); var i=s2.i||0;
+      if(i>=T.length){ LS.set('warm',{i:T.length,done:true}); return; }
+      var batch=T.slice(i,i+4);
+      batch.forEach(function(r){ fetch(window.SITE_BASE+'articles/'+r[0]+'.html').catch(function(){}); });
+      i+=batch.length; LS.set('warm',{i:i,done:false});
+      var wait=document.hidden?3000:1200;
+      setTimeout(step, wait);
+    }).catch(function(){ setTimeout(step, 15000); });
+  };
+  var kick=function(){ if(started) return; started=true; setTimeout(step, 4000); };
+  if('requestIdleCallback' in window) requestIdleCallback(kick,{timeout:6000}); else setTimeout(kick,6000);
+}
+function initInstall(){
+  var st=LS.get('inst',{n:0,last:0});
+  if(st.n>=3) return;
+  if(window.matchMedia('(display-mode: standalone)').matches) return;
+  if(window.navigator.standalone) return;
+  var gap = st.n===0 ? 20000 : (st.n===1 ? 2*86400000 : 5*86400000);
+  if(Date.now()-(st.last||0) < gap) return;
+  var isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  var deferred=null;
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferred=e; });
+  var show=function(){
+    if(document.getElementById('installCard')) return;
+    var c=document.createElement('div');
+    c.id='installCard';
+    c.style.cssText='position:fixed;inset-inline:12px;bottom:14px;z-index:150;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:14px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:520px;margin:auto';
+    c.innerHTML='<div style="flex:1 1 200px"><b style="display:block;font-size:15px">ثبّت التطبيق على الشاشة الرئيسية</b><span style="font-size:13px;color:var(--muted)">'+(isIOS?'من زر المشاركة في سفاري اختر «إضافة إلى الشاشة الرئيسية».':'يفتح أسرع ويشتغل بدون إنترنت.')+'</span></div>'+
+      (isIOS?'':'<button class="iconbtn" type="button" id="installGo" style="background:var(--brand);color:#fff;border-color:var(--brand)">تثبيت</button>')+
+      '<button class="iconbtn" type="button" id="installNo">لاحقًا</button>';
+    document.body.appendChild(c);
+    var close=function(){ LS.set('inst',{n:(LS.get('inst',{n:0}).n||0)+1,last:Date.now()}); c.remove(); };
+    var no=c.querySelector('#installNo'); if(no) no.onclick=close;
+    var go=c.querySelector('#installGo');
+    if(go) go.onclick=async function(){ if(deferred){ deferred.prompt(); try{ await deferred.userChoice; }catch(e){} deferred=null; LS.set('inst',{n:3,last:Date.now()}); c.remove(); } else { toast('من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»'); } };
+  };
+  setTimeout(show, st.n===0 ? 20000 : 4000);
+}
 /* pwa */
 function initPWA(){
   if('serviceWorker' in navigator){ navigator.serviceWorker.register(window.SITE_BASE+'sw.js',{scope:window.SITE_BASE}).catch(()=>{}); }
@@ -443,5 +491,5 @@ function initPWA(){
 }
 document.addEventListener('DOMContentLoaded',()=>{
   applyFont(); applyTheme(); initSuggest(); initSearchPage(); initArticle(); initFavPage(); initPWA(); syncFavButtons();
-  initPosSave(); initResume(); initSelection(); initExcerptList(); initSettings(); applyFontFamily(); initArticleHighlight(); initBackupUI();
+  initPosSave(); initResume(); initSelection(); initExcerptList(); initSettings(); applyFontFamily(); initArticleHighlight(); initBackupUI(); initWarm(); initInstall();
 });
