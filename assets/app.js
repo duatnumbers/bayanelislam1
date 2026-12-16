@@ -9,7 +9,7 @@ const LS = {
 function toast(msg){ const t=$('.toast'); if(!t) return; t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),1900); }
 const FS_STEPS=[16,17,18,19,20,22,24];
 function applyFont(){ const i=LS.get('fs',3); document.documentElement.style.setProperty('--reading',FS_STEPS[Math.min(i,FS_STEPS.length-1)]+'px'); }
-function applyTheme(){ const t=LS.get('theme','light'); document.documentElement.setAttribute('data-theme',t); const b=$('#btnTheme'); if(b) b.classList.toggle('active',t==='dark'); }
+function applyTheme(){ const qp=new URLSearchParams(location.search).get('theme'); if(qp==='dark'||qp==='light') LS.set('theme',qp); const t=LS.get('theme','light'); document.documentElement.setAttribute('data-theme',t); const b=$('#btnTheme'); if(b) b.classList.toggle('active',t==='dark'); }
 function stepFont(d){ let i=LS.get('fs',3)+d; i=Math.max(0,Math.min(FS_STEPS.length-1,i)); LS.set('fs',i); applyFont(); toast('حجم الخط: '+FS_STEPS[i]+'px'); }
 function toggleTheme(){ const t=LS.get('theme','light')==='dark'?'light':'dark'; LS.set('theme',t); applyTheme(); }
 /* favorites */
