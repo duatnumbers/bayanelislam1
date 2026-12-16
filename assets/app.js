@@ -56,14 +56,14 @@ const AR_NORM = s => s.replace(/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/g,'')
 let TITLES=null, IDX=null, IDX_STATE=null;
 async function loadTitles(){
   if(TITLES) return TITLES;
-  const r=await fetch(window.SITE_BASE+'data/titles.json',{cache:'force-cache'});
+  const r=await fetch(window.SITE_BASE+'data/titles.json',{cache:'no-cache'});
   TITLES=await r.json(); return TITLES;
 }
 async function loadIndex(){
   if(IDX) return IDX;
   if(IDX_STATE) return IDX_STATE;
   IDX_STATE=(async()=>{
-    const r=await fetch(window.SITE_BASE+'data/search-index.json',{cache:'force-cache'});
+    const r=await fetch(window.SITE_BASE+'data/search-index.json',{cache:'no-cache'});
     const j=await r.json();
     const map=new Map();
     for(let i=0;i<j.v.length;i++) map.set(j.v[i], j.p[i]);
@@ -417,7 +417,7 @@ function initPWA(){
   $('#btnOffline')?.addEventListener('click',async()=>{
     const st=$('#offlineStatus'); if(st) st.textContent='جاري التحميل…';
     const T=await loadTitles(); let n=0;
-    for(const r of T){ try{ await fetch(window.SITE_BASE+'articles/'+r[0]+'.html',{cache:'force-cache'}); }catch(e){} n++; if(st&&n%25===0) st.textContent=`تم تحميل ${n} من ${T.length}`; }
+    for(const r of T){ try{ await fetch(window.SITE_BASE+'articles/'+r[0]+'.html',{cache:'no-cache'}); }catch(e){} n++; if(st&&n%25===0) st.textContent=`تم تحميل ${n} من ${T.length}`; }
     try{ await loadIndex(); }catch(e){}
     if(st) st.textContent='تم تحميل كل المقالات للقراءة بدون إنترنت.';
     toast('الموقع جاهز للعمل بدون إنترنت');
