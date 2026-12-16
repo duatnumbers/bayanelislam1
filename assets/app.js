@@ -127,18 +127,34 @@ function initSearchPage(){
   if(params.get('q')) input.value=params.get('q');
   if(params.get('scope')) scope.value=params.get('scope');
   let t=0;
+  const histBox=$('#hist');
+  const renderHist=()=>{
+    if(!histBox) return;
+    const h=hist();
+    histBox.innerHTML = h.length ? '<div class="sub" style="margin:14px 0 6px;color:var(--muted);font-size:13px">آخر عمليات البحث</div><div class="topic-chips">'+h.map(x=>'<button class="chip" type="button" data-q="'+x.replace(/"/g,'&quot;')+'">'+x+'</button>').join('')+'</div>' : '';
+    histBox.querySelectorAll('button[data-q]').forEach(b=>b.onclick=()=>{ input.value=b.getAttribute('data-q'); render(); });
+  };
   const render=async()=>{
     const q=input.value.trim();
     if(q.length<2){ box.innerHTML='<div class="empty">اكتب كلمتين على الأقل للبحث في '+(window.TOTAL||'')+' مقال.</div>'; return; }
     box.innerHTML='<div class="empty">جاري البحث…</div>';
+    if(histBox && q.length>=2) histBox.innerHTML='';
     if(!window.__idxReady){ box.innerHTML='<div class="empty">جاري تحميل فهرس البحث…</div>'; await loadIndex(); window.__idxReady=true; }
     const {res}=await searchAll(q,scope.value);
     if(!res.length){ box.innerHTML='<div class="empty">لا نتائج مطابقة لـ «'+q+'».</div>'; return; }
-    box.innerHTML='<div class="empty" style="padding:6px">'+res.length+' نتيجة</div>'+res.map(r=>`<div class="res"><h3><a href="${window.SITE_BASE}articles/${r.id}.html">${highlight(r.title,q)}</a></h3><div class="m">${r.gname} · ${r.topicName}</div>${r.snip?'<p>'+highlight(r.snip,q)+'</p>':''}</div>`).join('');
+    box.innerHTML='<div class="empty" style="padding:6px">'+res.length+' نتيجة</div>'+res.map(r=>`<div class="res"><h3><a href="${window.SITE_BASE}articles/${r.id}.html?q=${encodeURIComponent(q)}">${highlight(r.title,q)}</a></h3><div class="m">${r.gname} · ${r.topicName}</div>${r.snip?'<p>'+highlight(r.snip,q)+'</p>':''}</div>`).join('');
+    pushHist(q);
+    try{ history.replaceState(null,'','?q='+encodeURIComponent(q)+'&scope='+encodeURIComponent(scope.value)); }catch(e){}
+    saveSearchState(q,scope.value,window.scrollY);
   };
-  input.addEventListener('input',()=>{ clearTimeout(t); t=setTimeout(render,220); });
+  window.addEventListener('scroll',()=>{ saveSearchState(input.value,scope.value,window.scrollY); },{passive:true});
+  input.addEventListener('input',()=>{ clearTimeout(t); t=setTimeout(render,180); });
   scope.addEventListener('change',render);
-  render();
+  const st=loadSearchState();
+  if(!params.get('q') && st && st.q && !params.get('scope')){ input.value=st.q; if(st.scope) scope.value=st.scope; }
+  renderHist();
+  render().then(()=>{ if(st && st.q===input.value.trim() && st.y>0) setTimeout(()=>window.scrollTo(0,st.y),250); });
+  window.addEventListener('pageshow',()=>{ const s2=loadSearchState(); if(s2 && s2.y>0) setTimeout(()=>window.scrollTo(0,s2.y),150); });
 }
 /* header search suggest */
 function initSuggest(){
@@ -159,6 +175,91 @@ function initSuggest(){
   input.addEventListener('keydown',e=>{ if(e.key==='Enter'){ location.href=window.SITE_BASE+'search.html?q='+encodeURIComponent(input.value); } });
   document.addEventListener('click',e=>{ if(!box.contains(e.target)&&e.target!==input) box.style.display='none'; });
 }
+
+/* ---------- fonts + settings ---------- */
+const FONTS=['Noto Naskh Arabic','Noto Kufi Arabic','Amiri','Cairo','Tajawal','Almarai','Scheherazade New','Lateef','Aref Ruqaa','Reem Kufi','El Messiri','Changa','Harmattan','Mada','Markazi Text','Alexandria','Readex Pro','IBM Plex Sans Arabic','Noto Nastaliq Urdu','Rubik','Baloo Bhaijaan 2','Kufam'];
+function applyFontFamily(){
+  const f=LS.get('font',''); const r=document.documentElement;
+  if(f){ r.style.setProperty('--font-body',"'"+f+"',serif"); r.style.setProperty('--font-head',"'"+f+"',sans-serif"); }
+  else { r.style.removeProperty('--font-body'); r.style.removeProperty('--font-head'); }
+}
+function buildFontList(){
+  const box=$('#fontlist'); if(!box || box.dataset.done) return;
+  box.dataset.done='1';
+  const cur=LS.get('font','');
+  const rows=[['','الخط الافتراضي (نسخ + كوفي)']].concat(FONTS.map(f=>[f,f]));
+  box.innerHTML=rows.map(([v,label])=>
+    '<div class="fontopt'+(cur===v?' sel':'')+'" data-f="'+v+'"><div class="nm">'+label+'</div>'+
+    '<div class="pv"'+(v?' style="font-family:\''+v+'\',serif"':'')+'>بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ — بيان الإسلام</div></div>').join('');
+  box.querySelectorAll('.fontopt').forEach(el=>el.onclick=()=>{
+    const f=el.getAttribute('data-f'); LS.set('font',f); applyFontFamily();
+    box.querySelectorAll('.fontopt').forEach(x=>x.classList.remove('sel')); el.classList.add('sel');
+    toast(f?('الخط: '+f):'تم الرجوع للخط الافتراضي');
+  });
+}
+function initSettings(){
+  $$('#btnTheme').forEach(b=>{ if(!b.dataset.bound){ b.dataset.bound='1'; b.addEventListener('click',toggleTheme); } });
+  const m=$('#settingsModal'); if(!m) return;
+  const open=()=>{ m.classList.add('on'); buildFontList(); };
+  const close=()=>m.classList.remove('on');
+  $('#btnSettings')?.addEventListener('click',open);
+  $('#closeSettings')?.addEventListener('click',close);
+  m.addEventListener('click',e=>{ if(e.target===m) close(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
+}
+/* ---------- search state + history ---------- */
+function hist(){ return LS.get('hist',[]); }
+function pushHist(q){
+  if(!q || q.trim().length<2) return;
+  let h=hist().filter(x=>x!==q.trim()); h.unshift(q.trim()); LS.set('hist',h.slice(0,12));
+}
+function saveSearchState(q,scope,y){
+  try{ sessionStorage.setItem('sstate',JSON.stringify({q:q,scope:scope,y:y,t:Date.now()})); }catch(e){}
+}
+function loadSearchState(){ try{ return JSON.parse(sessionStorage.getItem('sstate')||'null'); }catch(e){ return null; } }
+function highlightNode(root,q){
+  if(!q) return 0;
+  const nq=AR_NORM(q); if(nq.length<2) return 0;
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){
+    if(!n.parentNode) return NodeFilter.FILTER_REJECT;
+    if(n.parentNode.nodeName==='SCRIPT'||n.parentNode.nodeName==='STYLE'||n.parentNode.nodeName==='MARK') return NodeFilter.FILTER_REJECT;
+    return n.nodeValue.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
+  }});
+  const nodes=[]; let n; while((n=walker.nextNode())) nodes.push(n);
+  let count=0;
+  nodes.forEach(node=>{
+    const txt=node.nodeValue, norm=AR_NORM(txt);
+    let idx=norm.indexOf(nq); if(idx<0) return;
+    // map normalized index back to original by walking
+    const frag=document.createDocumentFragment(); let rest=txt, pos=0;
+    while(idx>=0){
+      let orig=-1, j=0, k=0;
+      for(let i=0;i<txt.length;i++){
+        if(k===idx){ orig=i; break; }
+        if(!/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/.test(txt[i])) k++;
+      }
+      if(orig<0) break;
+      let end=orig, kk=0;
+      for(let i=orig;i<txt.length;i++){ if(!/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/.test(txt[i])) kk++; if(kk===nq.length){ end=i+1; break; } }
+      frag.appendChild(document.createTextNode(txt.slice(pos,orig)));
+      const m=document.createElement('mark'); m.textContent=txt.slice(orig,end); frag.appendChild(m);
+      count++; pos=end;
+      idx=norm.indexOf(nq, idx+nq.length);
+      if(count>200) break;
+    }
+    frag.appendChild(document.createTextNode(txt.slice(pos)));
+    node.parentNode.replaceChild(frag,node);
+  });
+  return count;
+}
+function initArticleHighlight(){
+  const c=$('#content'); if(!c) return;
+  const q=new URLSearchParams(location.search).get('q');
+  if(!q) return;
+  const n=highlightNode(c,q);
+  if(n){ const first=c.querySelector('mark'); if(first) setTimeout(()=>first.scrollIntoView({block:'center'}),300); }
+}
+
 /* reading position + excerpts */
 function savePos(){
   const c=$('#content'); if(!c) return;
@@ -242,9 +343,10 @@ function initArticle(){
   $('#btnSmall')?.addEventListener('click',()=>stepFont(-1));
   $('#btnTheme')?.addEventListener('click',toggleTheme);
   $('#btnAuto')?.addEventListener('click',toggleAuto);
-  const sp=$('#speed'); if(sp){ sp.value=LS.get('speed',3); sp.addEventListener('input',()=>{ LS.set('speed',+sp.value); }); }
+  const sp=$('#speed'); if(sp){ sp.value=LS.get('speed',3); sp.addEventListener('input',()=>{ LS.set('speed',+sp.value); }); sp.addEventListener('change',()=>{ LS.set('speed',+sp.value); }); }
   // stop autoscroll when the reader takes over
-  ['wheel','touchstart','keydown'].forEach(ev=>window.addEventListener(ev,()=>{ if(Auto.on) stopAuto(); },{passive:true}));
+  const inBar=e=>{ const b=$('#autobar'); return b && e.target && b.contains(e.target); };
+  ['wheel','touchstart','keydown'].forEach(ev=>window.addEventListener(ev,e=>{ if(Auto.on && !inBar(e)) stopAuto(); },{passive:true}));
 }
 /* favorites page */
 function initFavPage(){
@@ -256,6 +358,55 @@ function initFavPage(){
     box.innerHTML='<ol class="artlist">'+rows.map(r=>`<li><a href="${window.SITE_BASE}articles/${r[0]}.html">${r[1]}</a></li>`).join('')+'</ol>';
   };
   render(); document.addEventListener('favchange',render);
+}
+/* export + backup */
+function download(name, text, type){
+  const b=new Blob([text],{type:type||'text/plain;charset=utf-8'});
+  const u=URL.createObjectURL(b); const a=document.createElement('a');
+  a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),1500);
+}
+async function exportExcerptsTxt(){
+  const list=excerpts(); const T=await loadTitles();
+  let out='مقتطفات محفوظة — بيان الإسلام للرد على الافتراءات والشبهات\n\n';
+  list.forEach((e,i)=>{ out+=(i+1)+') '+e.text+'\n   — '+e.title+'\n   '+window.SITE_BASE+'articles/'+e.id+'.html\n\n'; });
+  if(!list.length) out+='(لا توجد مقتطفات)\n';
+  download('bayan-excerpts.txt', out);
+  toast('تم تنزيل الملف النصي');
+}
+function exportBackup(){
+  const data={v:1,at:new Date().toISOString(),favs:favs(),excerpts:excerpts(),pos:LS.get('pos',null),hist:hist(),font:LS.get('font',''),fs:LS.get('fs',3),theme:LS.get('theme','light'),speed:LS.get('speed',3)};
+  download('bayan-backup-'+new Date().toISOString().slice(0,10)+'.json', JSON.stringify(data,null,1), 'application/json');
+  toast('تم تنزيل النسخة الاحتياطية');
+}
+function importBackup(file){
+  const fr=new FileReader();
+  fr.onload=()=>{
+    try{
+      const d=JSON.parse(fr.result);
+      if(!d || typeof d!=='object') throw new Error('bad');
+      if(Array.isArray(d.favs)) LS.set('favs',d.favs);
+      if(Array.isArray(d.excerpts)) LS.set('excerpts',d.excerpts);
+      if(d.pos) LS.set('pos',d.pos);
+      if(Array.isArray(d.hist)) LS.set('hist',d.hist);
+      if(d.font!==undefined) LS.set('font',d.font);
+      if(d.fs!==undefined) LS.set('fs',d.fs);
+      if(d.theme) LS.set('theme',d.theme);
+      if(d.speed!==undefined) LS.set('speed',d.speed);
+      applyFont(); applyTheme(); applyFontFamily();
+      toast('تم استرجاع النسخة الاحتياطية');
+      document.dispatchEvent(new CustomEvent('favchange'));
+      setTimeout(()=>location.reload(),900);
+    }catch(e){ toast('الملف غير صالح'); }
+  };
+  fr.readAsText(file);
+}
+function initBackupUI(){
+  $('#btnExpTxt')?.addEventListener('click',exportExcerptsTxt);
+  $('#btnPrintFav')?.addEventListener('click',()=>window.print());
+  $('#btnBackup')?.addEventListener('click',exportBackup);
+  $('#btnRestore')?.addEventListener('click',()=>$('#fileRestore')?.click());
+  $('#fileRestore')?.addEventListener('change',e=>{ if(e.target.files && e.target.files[0]) importBackup(e.target.files[0]); });
 }
 /* pwa */
 function initPWA(){
@@ -274,5 +425,5 @@ function initPWA(){
 }
 document.addEventListener('DOMContentLoaded',()=>{
   applyFont(); applyTheme(); initSuggest(); initSearchPage(); initArticle(); initFavPage(); initPWA(); syncFavButtons();
-  initPosSave(); initResume(); initSelection(); initExcerptList();
+  initPosSave(); initResume(); initSelection(); initExcerptList(); initSettings(); applyFontFamily(); initArticleHighlight(); initBackupUI();
 });

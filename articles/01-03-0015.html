@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/fonts.css">
 <link rel="stylesheet" href="../assets/style.css">
 <script>window.SITE_BASE="../";</script>
 
@@ -29,6 +30,7 @@
   </form>
   <a class="iconbtn only-mobile" href="../search.html" title="بحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></a>
   <a class="iconbtn" href="../favorites.html" title="المفضلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.6-9.2-8.2C1 9.4 2.6 6 6 6c2 0 3.2 1.1 4 2.3.8-1.2 2-2.3 4-2.3 3.4 0 5 3.4 3.2 6.8C19 16.4 12 21 12 21z"/></svg><span class="txt">المفضلة</span></a>
+  <button class="iconbtn" id="btnSettings" title="الإعدادات" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4a1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 2.6 14H2.5a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 2.6V2.5a2 2 0 1 1 4 0v.1A1.7 1.7 0 0 0 17 4.6a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21.4 10h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.2 1z"/></svg></button>
   <button class="iconbtn" id="btnTheme" title="الوضع المظلم" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
 </div></header><main class="wrap">
   <div class="crumbs"><a href="../index.html">الرئيسية</a> / <a href="../sections/1.html">القرآن الكريم</a> / <a href="../topics/49.html">العقيدة</a></div>
@@ -76,11 +78,27 @@
     </div>
   </article>
   <div class="prevnext"><a class="prev" href="01-03-0014.html"><span>السابق</span><b>دعوى رفض أمور الدين لتعلقها بغيبيات قد تتعارض مع العقل والمنطق</b></a><a class="next" href="01-03-0016.html"><span>التالي</span><b>إنكار خروج الدابة</b></a></div>
+  <div class="srclink">المقالة الأصلية على بيان الإسلام: <a href="https://bayanelislam.net/Suspicion.aspx?id=01-03-0015" target="_blank" rel="noopener">bayanelislam.net — 01-03-0015</a></div>
 </main>
 <div class="autobar" id="autobar"><span class="lbl">التقليب التلقائي</span><button class="iconbtn" onclick="toggleAuto()" type="button">إيقاف</button><input id="speed" type="range" min="1" max="10" step="1" aria-label="سرعة التقليب"><span class="lbl">السرعة</span></div><footer class="site"><div class="wrap">
   <p>بيان الإسلام للرد على الافتراءات والشبهات — موسوعة للقراءة والبحث. المصدر: <a href="https://bayanelislam.net" rel="noopener">bayanelislam.net</a></p>
   <p style="font-size:12px;opacity:.8">هذه نسخة للقراءة مبنية على محتوى الموقع، والنص منقول كما هو من المصدر.</p>
 </div></footer>
+<div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-label="الإعدادات">
+  <div class="sheet">
+    <button class="close" type="button" id="closeSettings" aria-label="إغلاق">×</button>
+    <h2>الإعدادات</h2>
+    <p class="sub">كل الاختيارات بتتحفظ على جهازك.</p>
+    <div class="row"><span>الوضع المظلم</span><button class="iconbtn" type="button" onclick="toggleTheme()">تبديل</button></div>
+    <div class="row"><span>حجم الخط</span><span><button class="iconbtn" type="button" onclick="stepFont(-1)">أ−</button> <button class="iconbtn" type="button" onclick="stepFont(1)">أ+</button></span></div>
+    <h2 style="margin-top:16px;font-size:17px">نوع الخط</h2>
+    <p class="sub">خطوط عربية مجانية (OFL) — الخط المختار بس هو اللي يتحمّل.</p>
+    <div class="fontlist" id="fontlist"></div>
+    <div class="row"><span>تحميل الموقع للقراءة بدون إنترنت</span><button class="iconbtn" type="button" id="btnOffline">تحميل</button></div>
+    <div class="sub" id="offlineStatus" style="margin:6px 0 0"></div>
+    <div class="row"><span>تثبيت التطبيق على الهاتف</span><button class="iconbtn" type="button" id="btnInstall" style="display:none">تثبيت</button></div>
+  </div>
+</div>
 <div class="toast" role="status" aria-live="polite"></div><script src="../assets/app.js" defer></script>
 
 </body></html>

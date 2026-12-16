@@ -12,10 +12,10 @@
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic","Traditional Arabic",serif;font-size:var(--reading);line-height:1.95;text-rendering:optimizeLegibility}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body,"Noto Naskh Arabic"),"Traditional Arabic",serif;font-size:var(--reading);line-height:1.95;text-rendering:optimizeLegibility}
 a{color:var(--brand);text-decoration:none}
 a:hover{text-decoration:underline}
-h1,h2,h3,.kufi{font-family:"Noto Kufi Arabic","Segoe UI",sans-serif;line-height:1.5}
+h1,h2,h3,.kufi{font-family:var(--font-head,"Noto Kufi Arabic"),"Segoe UI",sans-serif;line-height:1.5}
 img{max-width:100%}
 .wrap{max-width:1080px;margin:0 auto;padding:0 16px;min-width:0}
 .skip{position:absolute;right:-9999px}
@@ -166,3 +166,21 @@ img,svg,video,table,pre{max-width:100%}
   .print-head{display:block!important;margin-bottom:10pt;font-size:9pt;color:#444}
 }
 .print-head{display:none}
+.srclink{margin:6px 0 34px;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;background:var(--card);font-size:14px;color:var(--muted)}
+.srclink a{color:var(--brand);font-weight:600}
+.modal{position:fixed;inset:0;z-index:200;background:rgba(10,14,18,.55);display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:var(--card);width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px 26px;box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+@media(min-width:700px){.modal{align-items:center}.sheet{border-radius:18px}}
+.sheet h2{margin:0 0 4px;font-size:19px;color:var(--brand)}
+.sheet .sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.sheet .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sheet .row:last-child{border:0}
+.fontlist{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
+@media(max-width:520px){.fontlist{grid-template-columns:1fr}}
+.fontopt{border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:var(--bg);text-align:right}
+.fontopt.sel{border-color:var(--brand);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 30%,transparent)}
+.fontopt .nm{font-size:12px;color:var(--muted);margin-bottom:2px}
+.fontopt .pv{font-size:19px;line-height:1.7;color:var(--ink)}
+.sheet .close{float:left;background:none;border:0;font-size:22px;color:var(--muted);cursor:pointer;line-height:1}
+
