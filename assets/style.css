@@ -76,8 +76,7 @@ article.article h1{font-size:clamp(21px,3.4vw,30px);margin:0 0 6px;color:var(--b
 .abody p{margin:0 0 14px;text-align:justify;text-justify:inter-word}
 .abody h3{font-size:1.02em;color:var(--gold);margin:26px 0 10px;padding-inline-start:10px;border-inline-start:4px solid var(--gold)}
 .abody .ayah{display:inline;color:var(--ayah);background:var(--ayah-bg);border-radius:6px;padding:1px 6px;font-family:"Amiri","Noto Naskh Arabic",serif;font-size:1.06em}
-.abody .ayah::before{content:"\FD3F";color:var(--gold)}
-.abody .ayah::after{content:"\FD3E";color:var(--gold)}
+
 .prevnext{display:flex;gap:10px;justify-content:space-between;margin:6px 0 40px;flex-wrap:wrap}
 .prevnext a{flex:1 1 240px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
 .prevnext a span{display:block;font-size:12px;color:var(--muted)}
