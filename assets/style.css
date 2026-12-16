@@ -154,18 +154,44 @@ img,svg,video,table,pre{max-width:100%}
 }
 
 @media print{
-  header.site,.toolbar,.prevnext,.autobar,footer.site,.crumbs,.artmeta .tag{display:none!important}
-  body{background:#fff;color:#000;font-size:12pt;line-height:1.8}
-  article.article{border:0;box-shadow:none;padding:0;margin:0}
-  article.article h1{color:#000;font-size:18pt;border-bottom:2pt solid #000;padding-bottom:6pt;margin-bottom:10pt}
-  .artmeta{border-bottom:1pt solid #999;color:#333;font-size:9pt}
-  .abody h3{color:#000;border-inline-start:3pt solid #000}
-  .abody .ayah{color:#000;background:#f2f2f2;border:1px solid #ccc}
-  .abody p{text-align:justify;orphans:3;widows:3}
-  a{color:#000;text-decoration:none}
-  .print-head{display:block!important;margin-bottom:10pt;font-size:9pt;color:#444}
+  @page{
+    size:A4;
+    margin:2cm 1.7cm 2.3cm;
+    @bottom-center{ content:"صفحة " counter(page) " من " counter(pages); font-family:sans-serif; font-size:8pt; color:#777; }
+  }
+  html,body{background:#fff!important;color:#111!important;max-width:none;overflow:visible}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  header.site,.toolbar,.prevnext,.autobar,footer.site,.crumbs,.srclink,.modal,.toast,#installCard,.artmeta,.skip{display:none!important}
+  .wrap{max-width:none;padding:0;margin:0}
+  main{padding:0!important}
+  article.article{
+    border:3pt double #0f5c4d!important;border-radius:0!important;box-shadow:none!important;
+    padding:10mm 9mm!important;margin:0!important;background:#fff!important;position:relative;
+  }
+  article.article::before{
+    content:"";position:absolute;inset:3mm;border:0.6pt solid #b08326;pointer-events:none;
+  }
+  .print-head{display:block!important;text-align:center;border-bottom:1.5pt solid #b08326;padding-bottom:5mm;margin-bottom:6mm}
+  .ph-site{font-family:"Noto Kufi Arabic",sans-serif;font-size:11pt;color:#0f5c4d;font-weight:700;letter-spacing:0}
+  .ph-crumb{font-size:9pt;color:#8a6a1f;margin-top:2mm}
+  .ph-title{font-size:17pt;font-weight:700;color:#0f5c4d;margin-top:3mm;line-height:1.5}
+  #content h1{display:none}
+  .abody{font-size:12pt;line-height:1.85;color:#111}
+  .abody p{margin:0 0 5pt;text-align:justify;break-inside:avoid;page-break-inside:avoid;orphans:3;widows:3}
+  .abody h3{
+    font-family:"Noto Kufi Arabic",sans-serif;font-size:12.5pt;color:#8a6a1f;margin:7mm 0 3mm;
+    padding:2mm 3mm;background:#fbf6ea;border-inline-start:3pt solid #b08326;border-radius:2pt;
+    break-after:avoid;page-break-after:avoid;
+  }
+  .abody .ayah{color:#0c5a45;background:#eef6f1;border:0.5pt solid #b08326;border-radius:3pt;padding:0 3pt;font-size:12.5pt}
+  .print-foot{
+    display:flex!important;position:fixed;bottom:-1.7cm;left:0;right:0;justify-content:space-between;
+    font-family:sans-serif;font-size:8pt;color:#777;border-top:0.5pt solid #ccc;padding-top:2mm;
+  }
+  a{color:#0f5c4d!important;text-decoration:none}
 }
 .print-head{display:none}
+.print-foot{display:none}
 .srclink{margin:6px 0 34px;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;background:var(--card);font-size:14px;color:var(--muted)}
 .srclink a{color:var(--brand);font-weight:600}
 .modal{position:fixed;inset:0;z-index:200;background:rgba(10,14,18,.55);display:none;align-items:flex-end;justify-content:center}

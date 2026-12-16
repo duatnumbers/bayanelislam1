@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/fonts.css?v=v6">
-<link rel="stylesheet" href="../assets/style.css?v=v6">
+<link rel="stylesheet" href="../assets/fonts.css?v=v7">
+<link rel="stylesheet" href="../assets/style.css?v=v7">
 <script>window.SITE_BASE="../";</script>
 
 </head>
@@ -41,13 +41,18 @@
     <button class="iconbtn" id="btnSmall" title="تصغير الخط">أ−</button>
     <button class="iconbtn" id="btnBig" title="تكبير الخط">أ+</button>
     <button class="iconbtn" id="btnTheme" title="الوضع المظلم"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    <button class="iconbtn" id="btnFontPicker" title="نوع الخط"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l6-16 6 16"/><path d="M6.5 14h7"/><path d="M17 20l3-8 3 8"/><path d="M17.8 17.5h4.4"/></svg><span class="txt">الخط</span></button>
     <button class="iconbtn" id="btnAuto" title="تقليب تلقائي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M6 11l6 6 6-6"/></svg><span class="txt">تقليب</span></button>
     <button class="iconbtn" data-fav="04-02-0007" id="btnFav" title="أضف إلى المفضلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.6-9.2-8.2C1 9.4 2.6 6 6 6c2 0 3.2 1.1 4 2.3.8-1.2 2-2.3 4-2.3 3.4 0 5 3.4 3.2 6.8C19 16.4 12 21 12 21z"/></svg><span class="txt">المفضلة</span></button>
     <button class="iconbtn" id="btnShare" title="مشاركة المقال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-3.2M8.6 13.4l6.8 3.2"/></svg><span class="txt">مشاركة</span></button>
   </div>
   <article class="article">
+    <div class="print-head">
+      <div class="ph-site">بيان الإسلام للرد على الافتراءات والشبهات</div>
+      <div class="ph-crumb">الإعجاز العلمي · الأرض</div>
+      <div class="ph-title">نفي الإعجاز العلمي في قوله تعالى:﴿وأنزلنا الحديد﴾(*)</div>
+    </div>
     <div class="artmeta"><span class="tag">الأرض</span><span>الإعجاز العلمي</span><span>·</span><a href="https://bayanelislam.net/Suspicion.aspx?id=04-02-0007" target="_blank" rel="noopener">المقال الأصلي على بيان الإسلام</a></div>
-    <div class="print-head">المصدر: https://bayanelislam.net/Suspicion.aspx?id=04-02-0007 — بيان الإسلام للرد على الافتراءات والشبهات</div>
     <div id="content">
     <h1>نفي الإعجاز العلمي في قوله تعالى:﴿وأنزلنا الحديد﴾(*)</h1>
     <div class="abody">
@@ -142,6 +147,14 @@
     <div class="row"><span>تثبيت التطبيق على الهاتف</span><button class="iconbtn" type="button" id="btnInstall" style="display:none">تثبيت</button></div>
   </div>
 </div>
-<div class="toast" role="status" aria-live="polite"></div><script src="../assets/app.js?v=v6" defer></script>
+<div class="modal" id="fontModal" role="dialog" aria-modal="true" aria-label="نوع الخط">
+  <div class="sheet">
+    <button class="close" type="button" id="closeFontModal" aria-label="إغلاق">×</button>
+    <h2>نوع الخط</h2>
+    <p class="sub">اختر خطًا — يتطبق على كل المقالات ويفضل محفوظ على جهازك.</p>
+    <div class="fontlist" id="fontlist2"></div>
+  </div>
+</div>
+<div class="toast" role="status" aria-live="polite"></div><script src="../assets/app.js?v=v7" defer></script>
 
 </body></html>

@@ -201,9 +201,8 @@ function applyFontFamily(){
   if(f){ r.style.setProperty('--font-body',"'"+f+"',serif"); r.style.setProperty('--font-head',"'"+f+"',sans-serif"); }
   else { r.style.removeProperty('--font-body'); r.style.removeProperty('--font-head'); }
 }
-function buildFontList(){
-  const box=$('#fontlist'); if(!box || box.dataset.done) return;
-  box.dataset.done='1';
+function buildFontList(sel){
+  const box=$(sel||'#fontlist'); if(!box) return;
   const cur=LS.get('font','');
   const rows=[['','الخط الافتراضي (نسخ + كوفي)']].concat(FONTS.map(f=>[f,f]));
   box.innerHTML=rows.map(([v,label])=>
@@ -211,16 +210,23 @@ function buildFontList(){
     '<div class="pv"'+(v?' style="font-family:\''+v+'\',serif"':'')+'>بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ — بيان الإسلام</div></div>').join('');
   box.querySelectorAll('.fontopt').forEach(el=>el.onclick=()=>{
     const f=el.getAttribute('data-f'); LS.set('font',f); applyFontFamily();
-    box.querySelectorAll('.fontopt').forEach(x=>x.classList.remove('sel')); el.classList.add('sel');
+    $$('.fontopt').forEach(x=>{ if(x.getAttribute('data-f')===f) x.classList.add('sel'); else x.classList.remove('sel'); });
     toast(f?('الخط: '+f):'تم الرجوع للخط الافتراضي');
   });
 }
 function initSettings(){
   $$('#btnTheme').forEach(b=>{ if(!b.dataset.bound){ b.dataset.bound='1'; b.addEventListener('click',toggleTheme); } });
   const m=$('#settingsModal'); if(!m) return;
-  const open=()=>{ m.classList.add('on'); buildFontList(); };
+  const open=()=>{ m.classList.add('on'); buildFontList('#fontlist'); };
   const close=()=>m.classList.remove('on');
   $('#btnSettings')?.addEventListener('click',open);
+  const fm=$('#fontModal');
+  const openF=()=>{ if(!fm) return; buildFontList('#fontlist2'); fm.classList.add('on'); };
+  const closeF=()=>{ if(fm) fm.classList.remove('on'); };
+  $$('#btnFontPicker').forEach(b=>b.addEventListener('click',openF));
+  $('#closeFontModal')?.addEventListener('click',closeF);
+  if(fm){ fm.addEventListener('click',e=>{ if(e.target===fm) closeF(); }); }
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeF(); });
   $('#closeSettings')?.addEventListener('click',close);
   m.addEventListener('click',e=>{ if(e.target===m) close(); });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
@@ -419,6 +425,21 @@ function importBackup(file){
   };
   fr.readAsText(file);
 }
+function initPrint(){
+  var art=document.querySelector('article.article'); if(!art) return;
+  var mk=function(){
+    var old=document.querySelector('.print-foot'); if(old) old.remove();
+    var f=document.createElement('div'); f.className='print-foot';
+    var src=document.querySelector('.srclink a');
+    var d=new Date();
+    var date=d.toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
+    f.innerHTML='<span>بيان الإسلام للرد على الافتراءات والشبهات</span><span>'+(src?('المصدر: '+src.getAttribute('href')):'')+'</span><span>طُبع في '+date+'</span>';
+    document.body.appendChild(f);
+  };
+  mk();
+  window.addEventListener('beforeprint',mk);
+  if(window.matchMedia){ var mq=window.matchMedia('print'); if(mq.addEventListener) mq.addEventListener('change',function(e){ if(e.matches) mk(); }); }
+}
 function initBackupUI(){
   $('#btnExpTxt')?.addEventListener('click',exportExcerptsTxt);
   $('#btnPrintFav')?.addEventListener('click',()=>window.print());
@@ -491,5 +512,5 @@ function initPWA(){
 }
 document.addEventListener('DOMContentLoaded',()=>{
   applyFont(); applyTheme(); initSuggest(); initSearchPage(); initArticle(); initFavPage(); initPWA(); syncFavButtons();
-  initPosSave(); initResume(); initSelection(); initExcerptList(); initSettings(); applyFontFamily(); initArticleHighlight(); initBackupUI(); initWarm(); initInstall();
+  initPosSave(); initResume(); initSelection(); initExcerptList(); initSettings(); applyFontFamily(); initArticleHighlight(); initBackupUI(); initPrint(); initWarm(); initInstall();
 });
